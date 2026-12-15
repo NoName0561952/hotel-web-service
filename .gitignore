@@ -1,0 +1,8 @@
+node_modules/
+backend/target/
+backend/build/
+.idea/
+*.iml
+.vscode/
+*.log
+.env
