@@ -36,6 +36,14 @@ jobs:
           else
             echo "JaCoCo CSV не найден"
           fi
+      - name: Upload backend test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/site/jacoco/
 
   frontend:
     runs-on: ubuntu-latest
@@ -52,3 +60,9 @@ jobs:
           npm run lint
           npm test
         working-directory: frontend
+      - name: Upload frontend test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-reports
+          path: frontend/coverage/
