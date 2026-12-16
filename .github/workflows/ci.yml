@@ -16,9 +16,26 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: maven
-      - name: Build & Test (Maven)
+      - name: Build & Test (Maven + JaCoCo)
         run: mvn -B test
         working-directory: backend
+      - name: Checkstyle (метрика линтера)
+        run: mvn -B checkstyle:checkstyle
+        working-directory: backend
+      - name: Показать метрики JaCoCo
+        run: |
+          if [ -f backend/target/site/jacoco/jacoco.csv ]; then
+            echo "=== JaCoCo (покрытие) ==="
+            awk -F, 'NR>1 {instr+=$4; missed+=$5; br+=$6; brMissed+=$7}
+                     END {
+                       if (instr+missed>0) printf "Instructions: %.2f%%\n", 100*instr/(instr+missed);
+                       else print "Instructions: N/A";
+                       if (br+brMissed>0) printf "Branches: %.2f%%\n", 100*br/(br+brMissed);
+                       else print "Branches: N/A";
+                     }' backend/target/site/jacoco/jacoco.csv
+          else
+            echo "JaCoCo CSV не найден"
+          fi
 
   frontend:
     runs-on: ubuntu-latest
