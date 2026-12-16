@@ -1,0 +1,249 @@
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #243247;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --border: #334155;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { min-height: 100%; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 10% -10%, #1e3a8a 0%, transparent 55%),
+              radial-gradient(1000px 500px at 110% 10%, #4c1d95 0%, transparent 55%),
+              var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* Шапка */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.brand-badge {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff;
+  font-size: 18px;
+}
+.topbar-note { color: var(--muted); font-size: 14px; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #7c3aed 100%);
+  color: #fff;
+  border-radius: 24px;
+  padding: 36px 32px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -60px; top: -60px;
+  width: 240px; height: 240px;
+  background: rgba(255,255,255,.12);
+  border-radius: 50%;
+}
+.hero h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -0.02em; }
+.hero p { margin: 0; opacity: .9; font-size: 16px; max-width: 560px; }
+
+/* Сетка карточек */
+.cards {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.card-media { position: relative; }
+.card-media img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+}
+.card-price-tag {
+  position: absolute;
+  left: 12px; bottom: 12px;
+  background: rgba(0, 0, 0, .62);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+.card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card-title { font-size: 18px; font-weight: 700; }
+.card-meta { color: var(--muted); font-size: 14px; }
+
+.link-btn {
+  margin-top: auto;
+  display: inline-block;
+  text-align: center;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .15s ease;
+}
+.link-btn:hover { background: var(--primary-dark); }
+
+/* Назад — явно стилизовано */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #93c5fd;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  margin-bottom: 16px;
+  transition: background .15s, color .15s;
+}
+.back-link:hover {
+  background: var(--surface-2);
+  color: #fff;
+}
+
+/* Карточка номера */
+.room-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 24px;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1.1fr 1fr;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 760px) {
+  .room-detail { grid-template-columns: 1fr; }
+}
+.room-detail img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.room-info h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; color: #fff; }
+.room-info .room-type { color: var(--muted); margin: 0 0 14px; }
+.room-info .room-desc { line-height: 1.55; color: #cbd5e1; }
+.room-price {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 16px 0 8px;
+  color: #fff;
+}
+.room-price span { font-size: 14px; font-weight: 500; color: var(--muted); }
+
+/* Верхняя плашка «Бронирование...» — та самая, что без стиля */
+.booking-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+/* Форма */
+.form-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 18px;
+}
+.form-card h3 { margin: 0 0 12px; font-size: 18px; color: #fff; }
+.form { display: grid; gap: 12px; }
+.form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.form input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  background: #0b1220;
+  color: #e2e8f0;
+  transition: border-color .15s, box-shadow .15s;
+}
+.form input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .25);
+}
+.form button {
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+}
+.form button:hover { background: var(--primary-dark); }
+
+.success { color: #34d399; font-weight: 700; margin-top: 10px; }
+.error { color: #f87171; font-weight: 700; margin-top: 10px; }
+
+.center-note { text-align: center; color: var(--muted); padding: 40px 0; }

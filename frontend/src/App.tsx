@@ -1,7 +1,14 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import RoomsPage from './pages/RoomsPage';
+import RoomPage from './pages/RoomPage';
+
 export default function App() {
   return (
-    <div>
-      <h1>Hotel Web Service</h1>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<RoomsPage />} />
+        <Route path="/rooms/:id" element={<RoomPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
