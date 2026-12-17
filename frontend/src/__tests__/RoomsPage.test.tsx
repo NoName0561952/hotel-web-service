@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import RoomsPage from '../pages/RoomsPage';
 import * as api from '../api/hotel';
@@ -14,7 +15,8 @@ describe('RoomsPage', () => {
         price: 3500,
         capacity: 1,
         description: 'Описание',
-        imageUrl: 'data:image/svg+xml;utf8,<svg/>',
+        imageUrl: '',
+        photos: [{ id: 1, demoPath: '/demo/classic-1.jpg' }, { id: 2, demoPath: '/demo/classic-2.jpg' }],
       },
     ]);
 
@@ -27,6 +29,9 @@ describe('RoomsPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Стандарт')).toBeInTheDocument();
     });
-    expect(screen.getByText(/3500/)).toBeInTheDocument();
+    expect(screen.getByText(/3\s?500/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Стандарт — фото 1' })).toHaveAttribute('src', '/demo/classic-1.jpg');
+    await userEvent.click(screen.getByRole('button', { name: 'Следующая фотография' }));
+    expect(screen.getByRole('img', { name: 'Стандарт — фото 2' })).toHaveAttribute('src', '/demo/classic-2.jpg');
   });
 });

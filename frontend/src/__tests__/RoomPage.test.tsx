@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { SessionProvider } from '../session';
 import RoomPage from '../pages/RoomPage';
 import * as api from '../api/hotel';
 
@@ -18,11 +19,14 @@ describe('RoomPage', () => {
     });
     const createBookingMock = vi.spyOn(api, 'createBooking').mockResolvedValue();
 
+    sessionStorage.setItem('hotel-session', JSON.stringify({ token: 'test-token', account: { role: 'GUEST', name: 'Иван' } }));
     render(
       <MemoryRouter initialEntries={['/rooms/1']}>
+        <SessionProvider>
         <Routes>
           <Route path="/rooms/:id" element={<RoomPage />} />
         </Routes>
+        </SessionProvider>
       </MemoryRouter>
     );
 
@@ -33,7 +37,6 @@ describe('RoomPage', () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText('Заезд'), '2026-12-20');
     await user.type(screen.getByLabelText('Выезд'), '2026-12-25');
-    await user.type(screen.getByLabelText('Имя гостя'), 'Иван');
     await user.click(screen.getByRole('button', { name: 'Забронировать' }));
 
     await waitFor(() => {
@@ -41,9 +44,10 @@ describe('RoomPage', () => {
         roomId: 1,
         checkIn: '2026-12-20',
         checkOut: '2026-12-25',
-        guestName: 'Иван',
-      });
+        paymentMethod: 'AT_CHECK_IN',
+      }, 'test-token');
     });
-    expect(screen.getByText('Бронирование успешно создано!')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Бронирование успешно создано!');
+    sessionStorage.removeItem('hotel-session');
   });
 });

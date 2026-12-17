@@ -1,6 +1,7 @@
 package com.hotel.controller;
 
 import com.hotel.entity.Room;
+import com.hotel.RoomPhotos;
 import com.hotel.repository.RoomRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +13,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -27,6 +28,9 @@ class RoomControllerTest {
     @MockBean
     private RoomRepository roomRepository;
 
+    @MockBean
+    private RoomPhotos photos;
+
     @Test
     void getAllReturnsRooms() throws Exception {
         Room room = new Room();
@@ -36,7 +40,8 @@ class RoomControllerTest {
         room.setPrice(new BigDecimal("3500.00"));
         room.setCapacity(1);
 
-        when(roomRepository.findAll()).thenReturn(List.of(room));
+        when(roomRepository.findByActiveTrueOrderById()).thenReturn(List.of(room));
+        when(photos.attachAll(List.of(room))).thenReturn(List.of(room));
 
         mockMvc.perform(get("/api/rooms"))
                 .andExpect(status().isOk())
@@ -49,6 +54,7 @@ class RoomControllerTest {
         room.setId(1L);
         room.setName("Стандарт");
         when(roomRepository.findById(1L)).thenReturn(Optional.of(room));
+        when(photos.attach(room)).thenReturn(room);
 
         mockMvc.perform(get("/api/rooms/1"))
                 .andExpect(status().isOk())
@@ -56,11 +62,8 @@ class RoomControllerTest {
     }
 
     @Test
-    void getByIdNotFoundThrowsException() {
+    void getByIdNotFoundReturns404() throws Exception {
         when(roomRepository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThrows(Exception.class, () ->
-                mockMvc.perform(get("/api/rooms/99"))
-        );
+        mockMvc.perform(get("/api/rooms/99")).andExpect(status().isNotFound());
     }
 }

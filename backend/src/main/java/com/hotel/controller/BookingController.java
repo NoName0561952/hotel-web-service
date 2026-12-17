@@ -1,73 +1,53 @@
 package com.hotel.controller;
 
-import com.hotel.entity.Booking;
-import com.hotel.entity.Room;
-import com.hotel.repository.BookingRepository;
-import com.hotel.repository.RoomRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
+import com.hotel.AccountService;
+import com.hotel.BookingService;
+import com.hotel.BookingService.Change;
+import com.hotel.BookingService.Reservation;
+import com.hotel.BookingService.Status;
 import java.util.List;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/bookings")
-@CrossOrigin(origins = "*")
 public class BookingController {
+    private final BookingService bookings;
+    private final AccountService accounts;
 
-    private final BookingRepository bookingRepository;
-    private final RoomRepository roomRepository;
-
-    public BookingController(BookingRepository bookingRepository, RoomRepository roomRepository) {
-        this.bookingRepository = bookingRepository;
-        this.roomRepository = roomRepository;
+    public BookingController(BookingService bookings, AccountService accounts) {
+        this.bookings = bookings;
+        this.accounts = accounts;
     }
 
     @GetMapping
-    public List<Booking> getAll() {
-        return bookingRepository.findAll();
+    public List<Reservation> list(@RequestHeader(value = "Authorization", required = false) String token) {
+        return bookings.list(accounts.require(token));
     }
 
     @PostMapping
-    public Booking create(@RequestBody BookingRequest request) {
-        if (request.getCheckIn() == null || request.getCheckOut() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Даты обязательны");
-        }
-        if (!request.getCheckOut().isAfter(request.getCheckIn())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Дата выезда должна быть позже даты заезда");
-        }
-        if (request.getGuestName() == null || request.getGuestName().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Имя гостя обязательно");
-        }
-
-        Room room = roomRepository.findById(request.getRoomId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Номер не найден"));
-
-        Booking booking = new Booking();
-        booking.setRoom(room);
-        booking.setCheckIn(request.getCheckIn());
-        booking.setCheckOut(request.getCheckOut());
-        booking.setGuestName(request.getGuestName());
-        return bookingRepository.save(booking);
+    public Reservation create(@RequestHeader(value = "Authorization", required = false) String token,
+                              @RequestBody Change request) {
+        return bookings.create(accounts.require(token), request);
     }
 
-    public static class BookingRequest {
-        private Long roomId;
-        private LocalDate checkIn;
-        private LocalDate checkOut;
-        private String guestName;
-
-        public Long getRoomId() { return roomId; }
-        public void setRoomId(Long roomId) { this.roomId = roomId; }
-
-        public LocalDate getCheckIn() { return checkIn; }
-        public void setCheckIn(LocalDate checkIn) { this.checkIn = checkIn; }
-
-        public LocalDate getCheckOut() { return checkOut; }
-        public void setCheckOut(LocalDate checkOut) { this.checkOut = checkOut; }
-
-        public String getGuestName() { return guestName; }
-        public void setGuestName(String guestName) { this.guestName = guestName; }
+    @PutMapping("/{id}")
+    public Reservation change(@RequestHeader(value = "Authorization", required = false) String token,
+                              @PathVariable long id, @RequestBody Change request) {
+        accounts.staff(token);
+        return bookings.change(id, request);
     }
+
+    @PutMapping("/{id}/status")
+    public Reservation status(@RequestHeader(value = "Authorization", required = false) String token,
+                              @PathVariable long id, @RequestBody StatusChange request) {
+        return bookings.transition(accounts.require(token), id, request.status());
+    }
+
+    @PutMapping("/{id}/payment")
+    public Reservation payment(@RequestHeader(value = "Authorization", required = false) String token,
+                               @PathVariable long id) {
+        return bookings.confirmPayment(accounts.require(token), id);
+    }
+
+    public record StatusChange(Status status) {}
 }

@@ -1,22 +1,18 @@
 package com.hotel.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hotel.entity.Booking;
-import com.hotel.entity.Room;
-import com.hotel.repository.BookingRepository;
-import com.hotel.repository.RoomRepository;
+import com.hotel.AccountService;
+import com.hotel.BookingService;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Optional;
-
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -24,67 +20,38 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(BookingController.class)
 class BookingControllerTest {
+    private static final String REQUEST = """
+            {"roomId":1,"checkIn":"2026-12-20","checkOut":"2026-12-25"}
+            """;
+    private static final AccountService.Account GUEST = new AccountService.Account(
+            4L, "guest@example.test", "Иван", "", "GUEST", "");
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    @MockBean
-    private BookingRepository bookingRepository;
-
-    @MockBean
-    private RoomRepository roomRepository;
-
-    private String requestJson(String checkIn, String checkOut, String guestName) throws Exception {
-        BookingController.BookingRequest req = new BookingController.BookingRequest();
-        req.setRoomId(1L);
-        req.setCheckIn(LocalDate.parse(checkIn));
-        req.setCheckOut(LocalDate.parse(checkOut));
-        req.setGuestName(guestName);
-        return objectMapper.writeValueAsString(req);
-    }
+    @Autowired private MockMvc mvc;
+    @MockBean private AccountService accounts;
+    @MockBean private BookingService bookings;
 
     @Test
-    void createBookingSuccess() throws Exception {
-        Room room = new Room();
-        room.setId(1L);
-        room.setName("Стандарт");
-        room.setPrice(new BigDecimal("3500.00"));
-        when(roomRepository.findById(1L)).thenReturn(Optional.of(room));
-        when(bookingRepository.save(any(Booking.class))).thenAnswer(i -> i.getArgument(0));
+    void createsBookingForAuthenticatedGuest() throws Exception {
+        LocalDate checkIn = LocalDate.of(2026, 12, 20);
+        LocalDate checkOut = LocalDate.of(2026, 12, 25);
+        when(accounts.require("Bearer session")).thenReturn(GUEST);
+        when(bookings.create(GUEST, new BookingService.Change(1L, checkIn, checkOut, null)))
+                .thenReturn(new BookingService.Reservation(1L, 1L, "Стандарт", 4L, "Иван",
+                        GUEST.email(), checkIn, checkOut, BookingService.Status.CONFIRMED, null, null, null, BookingService.PaymentMethod.AT_CHECK_IN, null));
 
-        mockMvc.perform(post("/api/bookings")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson("2026-12-20", "2026-12-25", "Иван")))
+        mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer session").content(REQUEST))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.guestName").value("Иван"));
+                .andExpect(jsonPath("$.guestName").value("Иван"))
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
     }
 
     @Test
-    void createBookingInvalidDatesReturns400() throws Exception {
-        mockMvc.perform(post("/api/bookings")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson("2026-12-25", "2026-12-20", "Иван")))
-                .andExpect(status().isBadRequest());
-    }
+    void rejectsAnonymousBooking() throws Exception {
+        when(accounts.require(null)).thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 
-    @Test
-    void createBookingEmptyGuestNameReturns400() throws Exception {
-        mockMvc.perform(post("/api/bookings")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson("2026-12-20", "2026-12-25", "  ")))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void createBookingUnknownRoomReturns404() throws Exception {
-        when(roomRepository.findById(1L)).thenReturn(Optional.empty());
-
-        mockMvc.perform(post("/api/bookings")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson("2026-12-20", "2026-12-25", "Иван")))
-                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(bookings);
     }
 }

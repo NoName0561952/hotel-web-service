@@ -1,6 +1,8 @@
 package com.hotel.entity;
 
 import jakarta.persistence.*;
+import com.hotel.RoomPhotos.Photo;
+import java.util.List;
 import java.math.BigDecimal;
 
 @Entity
@@ -28,6 +30,25 @@ public class Room {
 
     @Column(name = "image_url")
     private String imageUrl;
+
+    @Transient
+    private List<Photo> photos = List.of();
+
+    public List<Photo> getPhotos() { return photos; }
+    public void setPhotos(List<Photo> photos) { this.photos = photos; }
+
+    private boolean active = true;
+    private String amenities = "Wi-Fi";
+    private String policies = "Заезд с 14:00, выезд до 12:00.";
+
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+
+    public String getAmenities() { return amenities; }
+    public void setAmenities(String amenities) { this.amenities = amenities; }
+
+    public String getPolicies() { return policies; }
+    public void setPolicies(String policies) { this.policies = policies; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
