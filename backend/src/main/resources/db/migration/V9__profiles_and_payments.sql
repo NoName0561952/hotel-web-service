@@ -1,0 +1,6 @@
+ALTER TABLE accounts ADD COLUMN surname VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE bookings
+    ADD COLUMN nightly_price NUMERIC(10, 2),
+    ADD COLUMN payment_method VARCHAR(16) NOT NULL DEFAULT 'AT_CHECK_IN'
+        CHECK (payment_method IN ('AT_CHECK_IN', 'DEMO_PREPAY')),
+    ADD COLUMN paid_at TIMESTAMPTZ;
